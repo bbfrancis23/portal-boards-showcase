@@ -8,6 +8,10 @@ Portal Boards gives a business a portal of drag-and-resize boards built from tab
 
 > This is a showcase repo: a pitch, live demos and the architecture docs. The source code is in a private repo. If you're reviewing my work for a role and want to see the code, ask me and I'll give you read access.
 
+![The real estate investor's Overview board, with the Architect assistant answering a question about the portfolio](Portal%20AI%20in%20action.png)
+
+*The real estate demo's Overview board. Its assistant, the Architect, answers "Which strategy holds the most value?" from the board's own numbers.*
+
 ## Try a demo (no account needed)
 
 Each demo is a filled-in sample business, yours for 24 hours.
@@ -16,6 +20,16 @@ Each demo is a filled-in sample business, yours for 24 hours.
 |---|---|
 | [Hollister Property Group](https://portal-boards.vercel.app/demo/real-estate-investor) | A real estate investor's portfolio: long-term rentals, short-term stays and flips, with rent, bookings, equity and expenses in one place |
 | [Atrium Spa and Wellness](https://portal-boards.vercel.app/demo/wellness-studio) | A spa and wellness studio: classes, members, memberships and spa services, with the week's schedule and the month's revenue |
+
+## Screenshots
+
+![The Expenses board with charts, an editable table and the Controller assistant](Full%20Portal.png)
+
+*The Expenses board: charts by category and by month, an editable expenses table, and the Controller assistant naming the property that costs the most in repairs.*
+
+<img src="Home%20Page%20AI%20in%20action%202.png" alt="The Portal Boards Assistant on the home page explaining what a portal is" width="300">
+
+*The home page's Portal Boards Assistant, answering "What's a portal?" from the app's own documentation. No account needed.*
 
 ## Highlights
 
