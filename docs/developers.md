@@ -71,7 +71,7 @@ sequenceDiagram
 ```
 
 ## 3. Data model
-SQLAlchemy 2.0 typed models. Every foreign key below the user is `ON DELETE CASCADE`, so deleting a portal removes its boards, widgets and rows. A stat or chart's link to its table or schedule is not a foreign key: it's `source.widget` inside its JSON config. So deleting a table or schedule removes its readers in code (`get_widget_dependents`, in the same commit), and `GET /api/widgets/{id}/dependents` lists them for the delete confirmation. Each board has at most one `Conversation` with the assistant, and its `Message` rows hold each turn, with `content` as JSON blocks saved exactly as Claude sent them. Every change the board assistant's tools make is an `AgentChange` row, grouped by `turn_id`, with `before` holding how the widget or row looked (empty when the tool created it), so a whole turn can be undone. Its `widget_id` and `row_id` aren't foreign keys, because undoing a removal needs them after the thing is gone. `DailyAiUsage` counts each user's questions per UTC day for the daily limit; it's kept apart from conversations, so "New conversation" doesn't reset it. `VisitorAiUsage` counts the app assistant questions asked without an account, one row per UTC day, shared by every visitor (#263).
+SQLAlchemy 2.0 typed models. Every foreign key below the user is `ON DELETE CASCADE`, so deleting a portal removes its boards, widgets and rows. A stat or chart's link to its table or schedule is not a foreign key: it's `source.widget` inside its JSON config, or each part's `widget` in `sources` for one that combines tables (#252). So deleting a table or schedule removes its readers in code, combined ones included (`get_widget_dependents`, in the same commit), and `GET /api/widgets/{id}/dependents` lists them for the delete confirmation. Each board has at most one `Conversation` with the assistant, and its `Message` rows hold each turn, with `content` as JSON blocks saved exactly as Claude sent them. Every change the board assistant's tools make is an `AgentChange` row, grouped by `turn_id`, with `before` holding how the widget or row looked (empty when the tool created it), so a whole turn can be undone. Its `widget_id` and `row_id` aren't foreign keys, because undoing a removal needs them after the thing is gone. `DailyAiUsage` counts each user's questions per UTC day for the daily limit; it's kept apart from conversations, so "New conversation" doesn't reset it. `VisitorAiUsage` counts the app assistant questions asked without an account, one row per UTC day, shared by every visitor (#263).
 
 ```mermaid
 erDiagram
@@ -257,7 +257,7 @@ flowchart TD
     T --> P["Insert Portal"]
     P --> B["For each BoardSpec:<br/>insert Board with position + persona_id"]
     B --> W["For each WidgetSpec:<br/>insert WidgetInstance with template_key"]
-    W --> Ref["Rewrite config.source.widget<br/>from template key to real widget id"]
+    W --> Ref["Rewrite each source widget<br/>from template key to real widget id"]
     Ref --> Sample{"with_sample_data?"}
     Sample -- "False (API default)" --> Done["Commit"]
     Sample -- "True (the demo)" --> Rows["Insert sample WidgetData<br/>generated from today's date"]
@@ -273,12 +273,12 @@ flowchart LR
     List --> Filter["skip stats/charts whose table or schedule is missing<br/>mark tables and schedules already in the portal"]
     Modal -- "useAddWidgetPreset" --> Add["POST /boards/{id}/widgets/presets/{key}"]
     Add --> Check{"409 if the table or schedule is already in the portal<br/>or the one it reads is missing"}
-    Check -- ok --> Insert["copy config, resolve source.widget,<br/>place at the bottom of the board"]
+    Check -- ok --> Insert["copy config, resolve each source widget,<br/>place at the bottom of the board"]
     Insert --> Inv["invalidate ['boards', id, 'widgets']<br/>(refreshes widgets and presets)"]
 ```
 
 ## 6. Widget rendering and live queries
-Only **input** widgets (table, schedule, form) store `WidgetData` rows. **Output** widgets (stat, chart) store a `source` query in their config and compute their value in the browser, so a new row updates every stat and chart that reads it.
+Only **input** widgets (table, schedule, form) store `WidgetData` rows. **Output** widgets (stat, chart) store a `source` query in their config and compute their value in the browser, so a new row updates every stat and chart that reads it. A combined one stores `sources` instead: a query per table, each added or taken away, like the investor's net cash flow (rent plus stay payouts, less expenses) (#252).
 
 ```mermaid
 flowchart TD
@@ -295,8 +295,8 @@ flowchart TD
     Table -- "useCreateWidgetRow(s) / useEditWidgetRow / useDeleteWidgetRow" --> RowsAPI["/api/.../widgets/{w}/data"]
     Schedule -- "ScheduleEntryModal: create / edit / delete<br/>drag or resize: useEditWidgetRow" --> RowsAPI
     RowsAPI --> Rows[("rows query<br/>per source widget")]
-    Stat -- "useWidgetRows(source.widget)" --> Rows
-    Chart -- "useWidgetRows(source.widget)" --> Rows
+    Stat -- "useRowsByWidget(each source widget)" --> Rows
+    Chart -- "useRowsByWidget(each source widget)" --> Rows
     Rows -- "useWidgetRows(instance.id)" --> Schedule
     Rows --> Agg["aggregate: count · sum · avg<br/>subtract · groupBy · groupOrder<br/>bucket · period"]
     Agg --> Stat
@@ -329,7 +329,7 @@ Each board has a persona, and the assistant panel chats about the board you're o
 
 Four limits keep the AI bill predictable: a question is at most 2,000 characters, a user can ask 5 a minute (slowapi, keyed by the logged-in user) and `AI_DAILY_MESSAGE_LIMIT` a day (30 by default, reset at midnight UTC), and each question sends only what Claude needs up front (below). All the refusals are JSON errors with a `detail` the panel shows as it is.
 
-**What Claude is sent (#223).** A stat or chart goes out with `shows`: its result, worked out on the backend over **all** its source table's rows (from any board in the portal), with the same math as the browser's `aggregate.ts`. A chart's last month or week is marked `so_far` ("28 of 30 days"), and the rules tell Claude never to compare it with a whole one. A table or schedule goes out with only its newest 50 rows, plus `rows_left_out`; Claude calls `get_widget_rows` for up to the newest 200 when a question is about particular rows. On the sample studio this took the board data from about 11,000 tokens to 3,000 on Schedule, 7,000 to 2,200 on Revenue and 3,700 to 2,000 on Members, and gave Overview its numbers for the first time.
+**What Claude is sent (#223).** A stat or chart goes out with `shows`: its result, worked out on the backend over **all** its source tables' rows (from any board in the portal), with the same math as the browser's `aggregate.ts`. A chart's last month or week is marked `so_far` ("28 of 30 days"), and the rules tell Claude never to compare it with a whole one. A table or schedule goes out with only its newest 50 rows, plus `rows_left_out`; Claude calls `get_widget_rows` for up to the newest 200 when a question is about particular rows. On the sample studio this took the board data from about 11,000 tokens to 3,000 on Schedule, 7,000 to 2,200 on Revenue and 3,700 to 2,000 on Members, and gave Overview its numbers for the first time.
 
 ```mermaid
 sequenceDiagram
@@ -470,6 +470,6 @@ flowchart TD
     Done --> Refresh["the panel refetches the board's widgets and rows"]
 ```
 
-Going newest first means a removed table comes back before the stats and charts removed with it, and they come back with the same ids, so their `source.widget` still points at it.
+Going newest first means a removed table comes back before the stats and charts removed with it, and they come back with the same ids, so their sources still point at it.
 
 **History remembers the tools.** The saved answer keeps only its text, not the tool requests and results. So each answer's `tool_calls` (name, input, whether it worked) are saved beside it, and `content_claude_sees` adds a one-line `tool_log` to that answer when it's sent back. Without it, Claude sees a change it doesn't remember making and denies it. The same names give the badges under the answer.
