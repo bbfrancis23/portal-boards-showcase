@@ -34,20 +34,22 @@ Each demo is a filled-in sample business, yours for 24 hours.
 ## Highlights
 
 - **A specialist assistant on every board.** Each one knows its own board's data. It gets each chart's and stat's totals computed on the backend, and looks up individual rows through a tool only when a question needs them.
-- **An agent that edits the board.** Using tool calls, the assistant adds and edits rows, adds widgets from the same preset list a user sees, and renames, moves or removes widgets. Every change is logged, so one **Undo** puts it all back.
-- **Board summaries and saved conversations.** Each board keeps its conversation, so follow-up questions work.
+- **An agent that edits the board.** Using tool calls, the assistant adds and edits rows, adds widgets from the same preset list a user sees, and renames, moves or removes widgets, in up to 8 tool rounds per answer. Each persona gets only the tools its job needs. Every change is logged, so one **Undo** puts it all back.
+- **Saved conversations.** Each board keeps its chat, so follow-up questions work.
+- **Answers that stream.** Words appear as Claude writes them, over server-sent events.
 - **AI chat grounded in app documentation.** The home page's Portal Boards Assistant answers "how does this work?" questions from the how-it-works pages in this repo.
 - **Templates and themes.** Each kind of business gets its own template, look and assistant personas.
-- **Guardrails.** Per-user rate limits and daily caps on AI questions, and a cap on agent steps per question.
+- **Prompt caching.** The assistants' instructions and the how-it-works pages are cached between questions, so repeat questions cost less.
+- **Cost control.** Per-user rate limits, daily caps on AI questions and a cap on agent steps per question. Board data is trimmed before it's sent: stats and charts go out already worked out, which cut a board's prompt from about 11,000 tokens to 3,000.
 - **Sign in with GitHub or Google.** No passwords stored.
 
 ## Tech stack
 
 - **Frontend:** Vite, React 19, TypeScript, Mantine, react-grid-layout, TanStack Query
-- **Backend:** Python 3.12, FastAPI, SQLModel, Alembic
+- **Backend:** Python 3.12, FastAPI, SQLAlchemy 2, Alembic
 - **Auth:** GitHub and Google OAuth
 - **Database:** SQLite locally, Turso (libSQL) in production
-- **AI:** Claude API with streaming responses, board summaries and tool use
+- **AI:** Claude API through the official `anthropic` Python SDK: streaming, tool use and prompt caching
 - **Hosting and CI:** Vercel, GitHub Actions
 
 ## How it works
