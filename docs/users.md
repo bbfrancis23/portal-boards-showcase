@@ -34,7 +34,7 @@ flowchart TD
 ## 2. Working on a board
 A board is a grid of widgets. Add tables and schedules first, then the stats and charts that read from them.
 
-In a real estate investor portal, each board starts with its numbers along the top, a chart under them and its tables below. The Overview shows net cash flow this month (rent plus stay payouts, less expenses), with rent, stay payouts and expenses on their own beside it, net cash flow for each of the last six months, total equity, and what the properties are worth by strategy. Each strategy keeps its own color on every chart: long-term turquoise, month-to-month green, short-term copper and flips terracotta.
+In a real estate investor portal, each board starts with its numbers along the top, a chart under them and its tables below. The Overview shows net cash flow this month: the rentals' cash flow, rent plus stay payouts less expenses. Rent, stay payouts and expenses sit on their own beside it, then net cash flow for each of the last six months (this month up to today, so it matches), total equity, and what the properties are worth by strategy. Flips aren't in cash flow: a flip's costs go on its deal, and the Flips board judges each one by what it sold for. The Expenses table is for the rentals and the LLC. Each strategy keeps its own color on every chart: long-term turquoise, month-to-month green, short-term copper and flips terracotta.
 
 ```mermaid
 flowchart TD
