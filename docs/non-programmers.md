@@ -72,6 +72,8 @@ flowchart LR
 
 Tables show values the way people read them: money as `$1,200.00`, big numbers as `1,200`, dates as `Nov 2, 2026`. A name too long for its column ends in "…", and hovering shows all of it. Big tables show 25 rows at a time, newest first, with page buttons underneath, like the pages of a ledger; gray placeholder bars hold the spot while rows load. Behind the scenes the plain numbers are kept, so the charts can still add them up.
 
+Numbers that already live in a spreadsheet don't have to be typed again: copy the cells, header row included, and paste them into a table. If the sheet's headers say "Property Name" where the table says "Name", Claude can match them up, the way a new bookkeeper would read your old ledger's column titles. You check its matches and a preview of the first rows before anything is added.
+
 ## 5. An assistant on every board
 Each board has a helper you can ask about its numbers. In the wellness studio they're the spa's staff, each with their own name, face and personality, and they know each other. A real estate portal can wear one of two looks, Blueprint (a modern firm, the default) or Arizona (the Wild West), and each look brings its own crew.
 

@@ -56,7 +56,7 @@ flowchart TD
 
     Board --> Rows["📝 Table rows"]
     Rows --> AddRow["Add a row<br/>(in a pop-up on a phone)"]
-    Rows --> PasteCsv["Paste CSV from a spreadsheet<br/>(adds the rows that fit, says how many were skipped)"]
+    Rows --> PasteCsv["Paste from a spreadsheet<br/>(match the columns, see a preview,<br/>add the rows that fit)"]
     Rows --> EditRow["Edit a row"]
     Rows --> DelRow["Delete a row (asks first)"]
     AddRow --> Required["Required columns<br/>must be filled in"]
@@ -77,6 +77,8 @@ flowchart TD
 ```
 
 Names and text have a length limit, and a box stops taking characters when it's reached: 50 for a dashboard name, 100 for a portal name or widget title, 200 for a portal description, 25 for a text cell such as a member's name, 100 for an address, and 1,000 for a note, which gets a bigger box. A pasted row with a longer cell is skipped and counted with the others.
+
+**Pasting from a spreadsheet.** Copy cells from Excel, Google Sheets or Numbers, header row included, and paste them into the table's **Paste from a spreadsheet** box. A sheet column whose header is the same as a table column's name is matched right away. For the rest, pick where each table column comes from, or press **Match my columns**: Claude reads your header row, your first 20 rows, and the different values in columns that repeat only a few, and matches them by meaning (Property Name goes to Name, LTR to Long-term), which counts as one of the day's assistant questions. You can change any match it makes. A value that isn't one of a column's choices can be given one, or its rows skipped. Before anything is added you see the first 5 rows as they'll look, and how many rows will be skipped and why.
 
 ## 3. Organizing
 The bar under the header shows where you are: the portal switcher, then the portal's boards as tabs (a menu on a phone).

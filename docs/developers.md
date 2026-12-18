@@ -404,6 +404,27 @@ sequenceDiagram
     C-->>P: text events, streamed
 ```
 
+### Matching pasted columns
+A table's **Paste from a spreadsheet** window can ask Claude which sheet column fills each table column (#295). Headers that equal a column name are matched in the browser first, and Claude is only asked when the person presses **Match my columns**. It's one plain request, not a chat: no persona, no tools, nothing saved, and it counts as one question toward the daily limit. The answer comes back as structured output (a JSON schema), and the backend keeps only what fits: a header that's in the sheet and used once, and an option that's one of the column's choices. Every match can be changed by hand before the rows are added through the usual bulk row route.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant M as PasteSheetModal<br/>(useMatchSheet)
+    participant R as POST /api/boards/{b}/widgets/{w}/import/match
+    participant D as Database
+    participant C as Claude
+
+    M->>R: headers + first 20 rows<br/>+ up to 25 distinct values per column (choice tables only)
+    R->>R: table widget on your board? AI on? 5 a minute
+    R->>D: count the question in DailyAiUsage (429 over the limit)
+    R->>C: the table's columns and choices + the sample,<br/>effort low, JSON schema output
+    C-->>R: {columns: [{column, header}], values: [{column, value, option}]}
+    R->>R: keep_what_fits drops made-up headers,<br/>doubled headers and options that aren't choices
+    R-->>M: SheetMatch (502 if Claude's answer doesn't parse)
+    M->>M: mapping → preview of 5 rows → Add N rows
+```
+
 ### The saved conversation
 ```mermaid
 flowchart LR
