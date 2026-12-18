@@ -2,7 +2,7 @@
 
 **Ready-made dashboards for small businesses, with an AI assistant on every board.**
 
-**Live app:** https://portal-boards.vercel.app/
+**Live app:** https://portalboards.com/
 
 Portal Boards gives a business a portal of drag-and-resize boards built from tables, schedules, charts and stat widgets. Each board has its own Claude-powered assistant that answers questions about that board's numbers, streams its answer as it writes, and can change the board on request: adding rows, adding widgets from the preset list, renaming, moving or removing them, with one-click undo.
 
@@ -18,8 +18,8 @@ Each demo is a filled-in sample business, yours for 24 hours.
 
 | Demo | What's in it |
 |---|---|
-| [Hollister Property Group](https://portal-boards.vercel.app/demo/real-estate-investor) | A real estate investor's portfolio: long-term rentals, short-term stays and flips, with rent, bookings, equity and expenses in one place |
-| [Atrium Spa and Wellness](https://portal-boards.vercel.app/demo/wellness-studio) | A spa and wellness studio: classes, members, memberships and spa services, with the week's schedule and the month's revenue |
+| [Hollister Property Group](https://portalboards.com/demo/real-estate-investor) | A real estate investor's portfolio: long-term rentals, short-term stays and flips, with rent, bookings, equity and expenses in one place |
+| [Atrium Spa and Wellness](https://portalboards.com/demo/wellness-studio) | A spa and wellness studio: classes, members, memberships and spa services, with the week's schedule and the month's revenue |
 
 ## Screenshots
 
