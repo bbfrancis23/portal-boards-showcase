@@ -19,7 +19,7 @@ flowchart LR
     Clerk <-.->|"at log-in"| ID
 ```
 
-The **privacy policy** (linked from the home page and the log-in page) says in plain words what the filing cabinet holds, who else handles it (the web host, the database company, GitHub or Google at log-in, and Anthropic when you ask the assistant a question), and how to ask for everything to be deleted. Nothing is sold, and there are no ads or tracking.
+The **privacy policy** (linked from the home page and the log-in page) says in plain words what the filing cabinet holds, who else handles it (the web host, the database company, GitHub or Google at log-in, and Anthropic when you ask the assistant a question), and how to ask for everything to be deleted. Nothing is sold, and there are no ads or tracking cookies. The one thing counted is which of our posted links brought someone, like a shop asking "how did you hear about us?": each link carries a short tag, and it's kept with the demo or the account it led to.
 
 ## 2. How things fit together
 Everything you make sits inside something bigger, like folders inside folders.

@@ -94,6 +94,8 @@ erDiagram
         bool is_guest
         datetime expires_at
         int default_portal_id
+        string signup_source "the ?src= tag that brought them (#298)"
+        datetime registered_at "when it became a real account"
     }
     OAuthAccount {
         int user_id
@@ -149,6 +151,11 @@ erDiagram
         date day "UTC; primary key"
         int questions "all visitors together"
     }
+    DemoStart {
+        string template_id
+        string source "the ?src= tag, or null"
+        datetime created_at "outlives the guest (#298)"
+    }
 ```
 
 ## 4. Log-in
@@ -177,6 +184,11 @@ sequenceDiagram
 ```
 
 `PUT /api/users/me/default-portal` sets the home portal (the home button on a portal card). `/portals/{id}` forwards to the portal's first board.
+
+### Counting what each link brings
+Each place we post gets its own link with a tag, like `/?src=biggerpockets` (#298). `captureSource` in `main.tsx` keeps the first valid tag of the visit (letters, numbers and dashes, up to 30) in `sessionStorage`. Starting a demo sends it as `?src=` on `POST /api/demo/{template_id}`: a new guest pass adds a `DemoStart` row, which outlives the guest, and the guest keeps the tag as `signup_source`. The log-in links carry it too (`logInHref`); the login route keeps it in the session cookie while the browser is at GitHub or Google, and the callback saves it on a new account. The first tag wins: a guest who logs in keeps the one they arrived with, and a returning user isn't retagged. `registered_at` is set when an account is made or a guest logs in; the migration fills it with `created_at` for older accounts.
+
+The private page `/admin` reads `GET /api/admin/stats` (`services/admin_stats_service.py`): per tag and per week (starting Monday, UTC), demo starts, sign-ups, and testers, meaning accounts that added `TESTER_ROWS` (10) or more rows after `registered_at`, leaving out a demo's sample rows (they share their board's `created_at`), so a kept demo doesn't count. Only log-in emails listed in the `ADMIN_EMAILS` setting (comma-separated) get an answer; everyone else, visitors included, gets a 404, and the page then shows "Page not found".
 
 ### The demo
 Anyone can try a filled-in portal without logging in: the spa (`/demo/wellness-studio`) or the real estate investor (`/demo/real-estate-investor`), each with its own link to share. Plain `/demo`, and the log-in page's demo link, go to the landing page's demos (`/#try-a-demo`), so visitors pick there. `POST /api/demo/{template_id}` makes a guest `User` (`is_guest`, `expires_at` 24 hours away) and logs them in with the same `pb_session` cookie as everyone else, so every other route works for them unchanged.
