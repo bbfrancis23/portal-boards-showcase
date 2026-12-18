@@ -249,18 +249,20 @@ sequenceDiagram
 ## 5. Creating a portal from a template
 Templates live in code (`app/templates/`), not the database. `create_portal` copies one into new rows in a single transaction. After that the portal belongs to the user. A template offers one or more themes, each with its own crew of assistants, and the first is its `default_theme`. The New portal window offers only templates (#263): a blank portal can't hold any widgets, since templates decide them, so it's gone from the UI until Version 2 (#265). The API still accepts `template_id: null`. A portal stores only `picked_theme`, set when the owner picks a theme in Edit portal: `Portal.theme` is that pick, else the template's default (`null` for a blank portal). The portal API returns it as `theme`, with `themes` (the ones it can switch between), for the frontend to draw the portal in.
 
+Copying a template takes a fixed handful of statements, however many sample rows it has (#299). On Turso each statement is a network round trip, and the ORM's way of adding many objects (the driver's executemany) sends one statement per row, so the spa demo's 1,300 sample rows once took 7.8 seconds. `create_portal` now writes multi-row INSERTs, at most `ROWS_PER_INSERT` (500) rows each, reads back the ids it needs with one SELECT per kind, and rewrites every widget's sources in one UPDATE. A test counts the statements, so it can't creep back.
+
 ```mermaid
 flowchart TD
     Req["POST /api/portals<br/>{name, template_id}"] --> Blank{"template_id?"}
     Blank -- "null" --> Empty["Insert Portal only<br/>(blank portal)"]
     Blank -- "a template id" --> T["get_template()"]
     T --> P["Insert Portal"]
-    P --> B["For each BoardSpec:<br/>insert Board with position + persona_id"]
-    B --> W["For each WidgetSpec:<br/>insert WidgetInstance with template_key"]
-    W --> Ref["Rewrite each source widget<br/>from template key to real widget id"]
+    P --> B["One INSERT for every board<br/>(position + persona_id), then SELECT their ids"]
+    B --> W["One INSERT for every widget, in template order<br/>(with template_key), then SELECT their ids"]
+    W --> Ref["One UPDATE (CASE by id) rewrites each<br/>source from template key to real widget id"]
     Ref --> Sample{"with_sample_data?"}
     Sample -- "False (API default)" --> Done["Commit"]
-    Sample -- "True (the demo)" --> Rows["Insert sample WidgetData<br/>generated from today's date"]
+    Sample -- "True (the demo)" --> Rows["Sample WidgetData from today's date,<br/>500 rows to an INSERT"]
     Rows --> Done
 ```
 
