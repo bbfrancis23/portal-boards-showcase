@@ -3,15 +3,15 @@
 What you can do in portal-boards, step by step.
 
 ## 1. Getting started
-The **home page** shows what portal-boards is: the two sample businesses side by side, each with a **Try this demo** button, a question each one's assistant has answered, and a preview of each business's Overview board with today's numbers. Already logged in? The home page sends you straight to your home portal.
+The **home page** shows what portal-boards is, with a **Try it free with your own numbers** button (portal-boards is free during the beta) and a **Log in** button, then the two sample businesses side by side, each with a **Try this demo** button, a question each one's assistant has answered, and a preview of each business's Overview board with today's numbers. Already logged in? The home page sends you straight to your home portal.
 
 The home page, log-in, privacy, Portals and Settings pages are drawn in portal-boards' own look, **Portal**: warm white, tan and plant green, like a sunlit room. Each portal is drawn in its own business's look, so opening one switches to it, and leaving it switches back.
 
-Log in with GitHub or Google. You land on your home portal's first board, or on the Portals page if you don't have a portal yet. Or try a demo first, with no account: the spa or the real estate investor, each with its own link. The log-in page's "try a demo" link takes you to the home page's demos, so you pick there. The home page and the log-in page both link to the **privacy policy**, which says what's stored, who else handles it (including Anthropic, for the assistant) and how to have your account deleted.
+Log in with GitHub or Google; the first time, that makes your account. You land on your home portal's first board. A new account with no portals is asked what kind of business it is (real estate investor or spa) and gets that business's boards with empty tables, as its home portal, ready for your own numbers. Or try a demo first, with no account: the spa or the real estate investor, each with its own link. The log-in page's "try a demo" link takes you to the home page's demos, so you pick there. The home page and the log-in page both link to the **privacy policy**, which says what's stored, who else handles it (including Anthropic, for the assistant) and how to have your account deleted.
 
 ```mermaid
 flowchart TD
-    Home["Home page"] --> LogIn["Log in"]
+    Home["Home page"] --> LogIn["Try it free with your own numbers,<br/>or log in"]
     Home --> Demo["🎟️ Try this demo:<br/>real estate investor or spa"]
     LogIn -- "or try a demo" --> Home
     Demo --> Sample["Your own sample spa or<br/>real estate portfolio, for 24 hours"]
@@ -19,7 +19,10 @@ flowchart TD
     Which --> Approve["Approve on GitHub / Google"]
     Approve --> Any{"Any portals yet?"}
     Any -- "yes" --> HomePortal["🏠 Your home portal's first board<br/>(no home chosen: your first portal)"]
-    Any -- "no" --> Portals["Portals page<br/>all your portals"]
+    Any -- "no" --> Pick{"What kind of business is it?"}
+    Pick -- "Real estate investor" --> Investor
+    Pick -- "Spa" --> Studio
+    HomePortal -.- Portals["Portals page<br/>all your portals"]
     Portals --> New["New portal"]
     New --> Kind{"Start from"}
     Kind -- "Wellness studio" --> Studio["Portal with ready-made boards:<br/>Overview · Schedule · Members · Revenue"]
@@ -27,9 +30,12 @@ flowchart TD
     Studio --> Board["First board"]
     Investor --> Board
     Portals -- "open a portal" --> Board
+    Board -. "empty tables" .-> Started["✅ Getting-started card:<br/>three tables to fill in"]
 ```
 
-**The demo:** a banner at the top says how many hours your sample portal has left. Trying the other demo adds it to your portals, on the same clock. You can add and change rows, add widgets and rearrange them, and ask the assistants, but not delete portals, dashboards or widgets. Logging in from the demo keeps the portal: it becomes yours, or moves into the account you already have.
+**The demo:** a banner at the top says how many hours your sample portal has left. Trying the other demo adds it to your portals, on the same clock. You can add and change rows, add widgets and rearrange them, and ask the assistants, but not delete portals, dashboards or widgets. Logging in from the demo keeps the portal: it becomes yours, or moves into the account you already have. Then you're asked: keep exploring the sample, or start fresh with your own numbers? Starting fresh adds an empty portal of the same kind and makes it your home; the sample stays in your Portals list.
+
+**Getting started:** while a portal's first tables are empty, its first board shows a card with three steps. An investor's are your properties, this month's rent and this month's expenses; a spa's are your members, this week's classes and this month's sales. Each table step has **Paste**, which opens that table's paste window on its own board, and **Blank spreadsheet**, which downloads a CSV with the table's column names to fill in. The classes step opens the schedule. A step shows a check once its table has a row, and the card goes away when they all do, or for good when you close it. Demo guests don't see it.
 
 ## 2. Working on a board
 A board is a grid of widgets. Add tables and schedules first, then the stats and charts that read from them.

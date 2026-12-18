@@ -266,6 +266,24 @@ flowchart TD
     Rows --> Done
 ```
 
+### Starting with your own numbers
+A new account with no portals doesn't get an empty Portals page: `StartPortal` asks what kind of business it is and `useStartFresh` makes an empty portal from that template (`POST /api/portals`, no sample rows) and makes it home (`PUT /api/users/me/default-portal`) (#296). A demo guest who logs in gets the same offer: `useStartDemo` remembers the demo's template in `sessionStorage`, the log-in page marks the log-in as coming from it, and once the account is real, `AfterDemoModal` (in `AppLayout`) asks "keep exploring the sample, or start fresh?". The tab's `sessionStorage` survives the trip to GitHub or Google and back.
+
+Each template lists its `getting_started` steps (`StartStep`: a template key, a title and a hint). `GET /api/portals/{id}/getting-started` returns them with the board and widget each one is on in this portal, and a table's column labels, leaving out any whose table was removed. `GettingStartedCard`, on the portal's first board, counts each step's rows with the same row queries as the widgets, so it updates as rows are added and hides once every step has one. **Paste** links to the table's board with `?paste=<widget id>`, which `TableWidget` reads to open its paste window; closing it drops the parameter. **Blank spreadsheet** builds a one-row CSV from the column labels in the browser. Closing the card is remembered per portal in `localStorage`.
+
+```mermaid
+flowchart TD
+    New["Logged in, no portals"] --> Pick["StartPortal:<br/>what kind of business?"]
+    Demo["Logged in from a demo<br/>(sessionStorage mark)"] --> Ask["AfterDemoModal:<br/>keep the sample or start fresh?"]
+    Pick --> Fresh["useStartFresh:<br/>POST /api/portals (empty)<br/>PUT default-portal"]
+    Ask -- "start fresh" --> Fresh
+    Fresh --> First["First board"]
+    First --> Steps["GET /api/portals/{id}/getting-started"]
+    Steps --> Card["GettingStartedCard<br/>rows per step from the row queries"]
+    Card -- "Paste" --> Table["board?paste=widget id<br/>TableWidget opens PasteSheetModal"]
+    Card -- "Blank spreadsheet" --> CSV["CSV of the column labels"]
+```
+
 ### Adding a widget from a preset
 The Add widget modal lists the portal template's widgets, grouped Tables → Schedules → Stats → Charts. A table or schedule can be added once per portal, and a stat or chart only when the table or schedule it reads is already in the portal.
 
