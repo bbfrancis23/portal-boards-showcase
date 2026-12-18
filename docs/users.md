@@ -125,6 +125,8 @@ flowchart LR
 ## 5. The board assistant
 Every board has its own assistant, shown at the top of the assistant panel. On the wellness studio's boards, each one is a member of the spa's staff. On the real estate investor's boards, the crew depends on the portal's theme: in Blueprint, the staff of a modern firm, shown by their titles; in Arizona, the Wild West look, the crew of Hollister & Sons Land Company, an old West outfit in Phoenix. Click their picture or name to read about them.
 
+On a computer the assistant panel starts open. The sparkles button in the header closes it, to give the page more room, and turns into an **Ask the assistant** button that opens it again. Your browser remembers if you closed it. On a phone the panel starts closed, and the same button, without the words, opens it.
+
 ```mermaid
 flowchart LR
     Open["📋 Open a board"] --> Who["🧑‍💼 The panel shows who answers<br/>Spa: Mira 6 · Daisy 3 · Willow 4 · Holt 6<br/>Investor, Blueprint: the Architect · the Archivist<br/>the Super · the Hostess · the Estimator · the Controller<br/>Investor, Arizona: Wyatt · Clay · Etta<br/>Belle · Doc · Annie"]
@@ -164,14 +166,14 @@ Outside your portals there's one assistant, the **Portal Boards Assistant**, who
 
 ```mermaid
 flowchart LR
-    Where["🏠 Home, log-in, privacy<br/>Portals, Settings"] --> Open["✨ The sparkles button<br/>or the home page's<br/>Ask about portal-boards"]
+    Where["🏠 Home, log-in, privacy<br/>Portals, Settings"] --> Open["✨ The assistant panel"]
     Open --> GK["💁 Portal Boards Assistant<br/>greets you, suggests questions"]
     GK --> Ask["💬 Ask how anything works"]
     Ask --> Answer["The answer appears as it's written"]
     Ask -. "a board's numbers" .-> Board["She sends you to<br/>that board's assistant"]
 ```
 
-- On the Portals and Settings pages she's in the assistant panel. On the home, log-in and privacy pages, the panel stays closed until you open it.
+- She's in the assistant panel, which opens and closes the same way as on a board.
 - You don't need an account to ask her.
 - Her conversation isn't saved: reloading the page or **New conversation** starts fresh.
 
