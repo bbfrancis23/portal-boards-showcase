@@ -319,7 +319,7 @@ flowchart LR
     PR --> Preview["Vercel preview<br/>(check styling here)"]
     CI --> Merge["merge to main"]
     Preview --> Merge
-    Merge --> Prod["Vercel production<br/>portal-boards.vercel.app"]
+    Merge --> Prod["Vercel production<br/>portalboards.com"]
     Merge -. "if there's a new migration" .-> Migrate["migrate.yml (manual)<br/>alembic upgrade on Turso"]
     Daily["every day, 09:17 UTC"] --> Guests["delete-expired-guests.yml<br/>deletes expired demo guests on Turso"]
 ```
