@@ -21,6 +21,8 @@ flowchart LR
 
 The **privacy policy** (linked from the home page and the log-in page) says in plain words what the filing cabinet holds, who else handles it (the web host, the database company, GitHub or Google at log-in, and Anthropic when you ask the assistant a question), and how to ask for everything to be deleted. Nothing is sold, and there are no ads or tracking cookies. The one thing counted is which of our posted links brought someone, like a shop asking "how did you hear about us?": each link carries a short tag, and it's kept with the demo or the account it led to.
 
+There's also a **suggestion box**: the Feedback button in the header. A note goes in with the page it was written on, and only the owner can open the box. Notes stay even after a demo ends, but then they no longer say who wrote them.
+
 ## 2. How things fit together
 Everything you make sits inside something bigger, like folders inside folders.
 

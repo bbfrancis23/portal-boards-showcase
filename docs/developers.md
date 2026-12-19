@@ -85,6 +85,7 @@ erDiagram
     Conversation ||--o{ Message : "turns"
     Board ||--o{ AgentChange : "assistant's changes"
     User ||--o{ DailyAiUsage : "questions per day"
+    User |o--o{ Feedback : "sent (kept when the user is deleted)"
 
     User {
         int id
@@ -156,6 +157,16 @@ erDiagram
         string source "the ?src= tag, or null"
         datetime created_at "outlives the guest (#298)"
     }
+    Feedback {
+        int id
+        int user_id "null once the sender is deleted"
+        string message "up to 2,000 characters"
+        string page "the path they were on"
+        string template_id "null outside a portal"
+        string board_name "null outside a board"
+        bool may_reply
+        datetime created_at
+    }
 ```
 
 ## 4. Log-in
@@ -189,6 +200,9 @@ sequenceDiagram
 Each place we post gets its own link with a tag, like `/?src=biggerpockets` (#298). `captureSource` in `main.tsx` keeps the first valid tag of the visit (letters, numbers and dashes, up to 30) in `sessionStorage`. Starting a demo sends it as `?src=` on `POST /api/demo/{template_id}`: a new guest pass adds a `DemoStart` row, which outlives the guest, and the guest keeps the tag as `signup_source`. The log-in links carry it too (`logInHref`); the login route keeps it in the session cookie while the browser is at GitHub or Google, and the callback saves it on a new account. The first tag wins: a guest who logs in keeps the one they arrived with, and a returning user isn't retagged. `registered_at` is set when an account is made or a guest logs in; the migration fills it with `created_at` for older accounts.
 
 The private page `/admin` reads `GET /api/admin/stats` (`services/admin_stats_service.py`): per tag and per week (starting Monday, UTC), demo starts, sign-ups, and testers, meaning accounts that added `TESTER_ROWS` (10) or more rows after `registered_at`, leaving out a demo's sample rows (they share their board's `created_at`), so a kept demo doesn't count. Only log-in emails listed in the `ADMIN_EMAILS` setting (comma-separated) get an answer; everyone else, visitors included, gets a 404, and the page then shows "Page not found".
+
+### Feedback
+The header's Feedback button (#297) shows for logged-in users and demo guests. It posts the message, the page's path and the ids of the portal and board to `POST /api/feedback`, 5 a minute per user. `save_feedback` (`services/feedback_service.py`) looks those ids up among the sender's own portals and saves the template and the board's name, not the ids: the row has to make sense after a guest and their portal are deleted at 24 hours. The user foreign key is `ON DELETE SET NULL` for the same reason. `GET /api/admin/feedback` gives `/admin` the newest 200, behind the same `ADMIN_EMAILS` check, with the sender's email only if they said we may reply.
 
 ### The demo
 Anyone can try a filled-in portal without logging in: the spa (`/demo/wellness-studio`) or the real estate investor (`/demo/real-estate-investor`), each with its own link to share. Plain `/demo`, and the log-in page's demo link, go to the landing page's demos (`/#try-a-demo`), so visitors pick there. `POST /api/demo/{template_id}` makes a guest `User` (`is_guest`, `expires_at` 24 hours away) and logs them in with the same `pb_session` cookie as everyone else, so every other route works for them unchanged.

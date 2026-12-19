@@ -122,6 +122,9 @@ flowchart LR
     Motion --> Kept
 ```
 
+### Send feedback
+The **Feedback** button in the header (just its icon on a phone) sends us a message: what's working, what isn't, or what's missing. The page and board you're on are sent with it. Tick the box if we may reply to your log-in email. It works in a demo too, without the reply box, since a demo has no email.
+
 ## 5. The board assistant
 Every board has its own assistant, shown at the top of the assistant panel. On the wellness studio's boards, each one is a member of the spa's staff. On the real estate investor's boards, the crew depends on the portal's theme: in Blueprint, the staff of a modern firm, shown by their titles; in Arizona, the Wild West look, the crew of Hollister & Sons Land Company, an old West outfit in Phoenix. Click their picture or name to read about them.
 
