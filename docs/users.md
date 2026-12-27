@@ -84,6 +84,8 @@ flowchart TD
 
 Names and text have a length limit, and a box stops taking characters when it's reached: 50 for a dashboard name, 100 for a portal name or widget title, 200 for a portal description, 25 for a text cell such as a member's name, 100 for an address, and 1,000 for a note, which gets a bigger box. A pasted row with a longer cell is skipped and counted with the others.
 
+**Times on a schedule** read as AM and PM, like 1:30 PM, both on the calendar and in the box where you add or edit an entry.
+
 **Pasting from a spreadsheet.** Copy cells from Excel, Google Sheets or Numbers, header row included, and paste them into the table's **Paste from a spreadsheet** box. A sheet column whose header is the same as a table column's name is matched right away. For the rest, pick where each table column comes from, or press **Match my columns**: Claude reads your header row, your first 20 rows, and the different values in columns that repeat only a few, and matches them by meaning (Property Name goes to Name, LTR to Long-term), which counts as one of the day's assistant questions. You can change any match it makes. A value that isn't one of a column's choices can be given one, or its rows skipped. Before anything is added you see the first 5 rows as they'll look, and how many rows will be skipped and why.
 
 ## 3. Organizing

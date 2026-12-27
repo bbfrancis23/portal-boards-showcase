@@ -72,7 +72,7 @@ flowchart LR
     Sched --> Trend["📊 Average attendance chart<br/>updates by itself"]
 ```
 
-Tables show values the way people read them: money as `$1,200.00`, big numbers as `1,200`, dates as `Nov 2, 2026`. A name too long for its column ends in "…", and hovering shows all of it. Big tables show 25 rows at a time, newest first, with page buttons underneath, like the pages of a ledger; gray placeholder bars hold the spot while rows load. Behind the scenes the plain numbers are kept, so the charts can still add them up.
+Tables show values the way people read them: money as `$1,200.00`, big numbers as `1,200`, dates as `Nov 2, 2026`, and times on a schedule as `1:30 PM`. A name too long for its column ends in "…", and hovering shows all of it. Big tables show 25 rows at a time, newest first, with page buttons underneath, like the pages of a ledger; gray placeholder bars hold the spot while rows load. Behind the scenes the plain numbers are kept, so the charts can still add them up.
 
 Numbers that already live in a spreadsheet don't have to be typed again: copy the cells, header row included, and paste them into a table. If the sheet's headers say "Property Name" where the table says "Name", Claude can match them up, the way a new bookkeeper would read your old ledger's column titles. You check its matches and a preview of the first rows before anything is added.
 

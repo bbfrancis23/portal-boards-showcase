@@ -108,7 +108,7 @@ erDiagram
         int owner_id
         string name
         string description "null = show the template's"
-        string template_id "wellness-studio | real-estate-investor | null"
+        string template_id "wellness-studio | real-estate-investor | landscaping | null"
         string picked_theme "null = the template's default"
     }
     Board {
@@ -275,6 +275,8 @@ sequenceDiagram
 ## 5. Creating a portal from a template
 Templates live in code (`app/templates/`), not the database. `create_portal` copies one into new rows in a single transaction. After that the portal belongs to the user. A template offers one or more themes, each with its own crew of assistants, and the first is its `default_theme`. The New portal window offers only templates (#263): a blank portal can't hold any widgets, since templates decide them, so it's gone from the UI until Version 2 (#265). The API still accepts `template_id: null`. A portal stores only `picked_theme`, set when the owner picks a theme in Edit portal: `Portal.theme` is that pick, else the template's default (`null` for a blank portal). The portal API returns it as `theme`, with `themes` (the ones it can switch between), for the frontend to draw the portal in.
 
+A template that isn't finished sets `listed=False`: `GET /api/templates` leaves it out, so nobody can pick it for a new portal, but `/demo/<its id>` still opens it, which is how to look at it while building. The landscaping template is unlisted until its stats, pictures and assistants are ready (#320, #324).
+
 Copying a template takes a fixed handful of statements, however many sample rows it has (#299). On Turso each statement is a network round trip, and the ORM's way of adding many objects (the driver's executemany) sends one statement per row, so the spa demo's 1,300 sample rows once took 7.8 seconds. `create_portal` now writes multi-row INSERTs, at most `ROWS_PER_INSERT` (500) rows each, reads back the ids it needs with one SELECT per kind, and rewrites every widget's sources in one UPDATE. A test counts the statements, so it can't creep back.
 
 ```mermaid
@@ -340,7 +342,7 @@ flowchart TD
     Shell --> Placeholder["PlaceholderWidget<br/>form"]
 
     Table -- "useCreateWidgetRow(s) / useEditWidgetRow / useDeleteWidgetRow" --> RowsAPI["/api/.../widgets/{w}/data"]
-    Schedule -- "ScheduleEntryModal: create / edit / delete<br/>drag or resize: useEditWidgetRow" --> RowsAPI
+    Schedule -- "ScheduleEntryModal (spa) or ColumnEntryModal:<br/>create / edit / delete<br/>drag or resize: useEditWidgetRow" --> RowsAPI
     RowsAPI --> Rows[("rows query<br/>per source widget")]
     Stat -- "useRowsByWidget(each source widget)" --> Rows
     Chart -- "useRowsByWidget(each source widget)" --> Rows
