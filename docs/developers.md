@@ -275,7 +275,7 @@ sequenceDiagram
 ## 5. Creating a portal from a template
 Templates live in code (`app/templates/`), not the database. `create_portal` copies one into new rows in a single transaction. After that the portal belongs to the user. A template offers one or more themes, each with its own crew of assistants, and the first is its `default_theme`. The New portal window offers only templates (#263): a blank portal can't hold any widgets, since templates decide them, so it's gone from the UI until Version 2 (#265). The API still accepts `template_id: null`. A portal stores only `picked_theme`, set when the owner picks a theme in Edit portal: `Portal.theme` is that pick, else the template's default (`null` for a blank portal). The portal API returns it as `theme`, with `themes` (the ones it can switch between), for the frontend to draw the portal in.
 
-A template that isn't finished sets `listed=False`: `GET /api/templates` leaves it out, so nobody can pick it for a new portal, but `/demo/<its id>` still opens it, which is how to look at it while building. The landscaping template is unlisted until its assistants are ready (#323, #324).
+A template that isn't finished sets `listed=False`: `GET /api/templates` leaves it out, so nobody can pick it for a new portal, but `/demo/<its id>` still opens it, which is how to look at it while building. The landscaping template is unlisted until its demo is on the home page (#324).
 
 Copying a template takes a fixed handful of statements, however many sample rows it has (#299). On Turso each statement is a network round trip, and the ORM's way of adding many objects (the driver's executemany) sends one statement per row, so the spa demo's 1,300 sample rows once took 7.8 seconds. `create_portal` now writes multi-row INSERTs, at most `ROWS_PER_INSERT` (500) rows each, reads back the ids it needs with one SELECT per kind, and rewrites every widget's sources in one UPDATE. A test counts the statements, so it can't creep back.
 
@@ -498,7 +498,7 @@ flowchart TD
 ```
 
 ### The board tools
-Every chat can change the board; there's no separate agent mode. `create_tools` builds the tools for one turn, with the session, user, board and turn id in a closure, so Claude never passes them. Each persona lists the tools it may use: Mira 6 and the generic assistant get all of them, and the other staff can read the board and add or change rows, but not change widgets.
+Every chat can change the board; there's no separate agent mode. `create_tools` builds the tools for one turn, with the session, user, board and turn id in a closure, so Claude never passes them. Each persona lists the tools it may use: each crew's Overview assistant (Mira 6, the Architect, Wyatt, Walt) and the generic assistant get all of them, and the others can read the board and add or change rows, but not change widgets.
 
 ```mermaid
 flowchart TD
@@ -520,7 +520,7 @@ flowchart TD
 |---|---|---|
 | Reading | `list_widgets`, `get_widget_rows` | every persona |
 | Rows | `add_data_rows`, `update_data_row` | every persona |
-| Widgets | `list_widget_presets`, `add_widget`, `rename_widget`, `remove_widget`, `move_widget` | Mira 6, generic |
+| Widgets | `list_widget_presets`, `add_widget`, `rename_widget`, `remove_widget`, `move_widget` | each crew's Overview assistant, generic |
 
 **The assistant can only do what a user can do by hand.** `add_widget` takes a preset key from `list_widget_presets`, the same list as the Add widget menu (shared through `widget_presets_service`), so it can't design a widget. `rename_widget` changes only the title. Rows from a tool must fit the widget's columns: required ones filled, no unknown keys, and values that fit the column type. Schedules list their columns in the template too, and a schedule entry must end after it starts and can't be booked past capacity.
 
